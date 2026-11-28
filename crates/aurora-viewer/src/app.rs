@@ -2900,8 +2900,16 @@ impl App {
         {
             let mut outgoing = self.world.rlva.outgoing_chat(&message, channel, chat_type).into_iter();
             let Some(first) = outgoing.next() else {
+                if channel != 0 {
+                    log::info!("script-channel: blocked by chat restrictions channel={channel}");
+                    self.world
+                        .system_notice(aurora_i18n::tr!("rlva-blocked"), crate::world::notice_topics::Topic::Warning);
+                }
                 return;
             };
+            if channel != 0 {
+                log::info!("script-channel: permitted channel={channel} bytes={}", message.len());
+            }
             for command in outgoing {
                 self.net.send(command);
             }
@@ -17431,6 +17439,15 @@ impl App {
     /// Local chat from the chat bar or the conversations window: a chat bar
     /// command (FSCmdLine) or a line sent on its channel.
     fn send_local_chat(&mut self, mut c: ui::chat::OutgoingChat) {
+        if c.channel != 0 {
+            // Log routing metadata only; script payloads can contain private text.
+            log::info!(
+                "script-channel: input channel={} bytes={} volume={:?}",
+                c.channel,
+                c.message.len(),
+                c.chat_type
+            );
+        }
         if c.channel == 0 {
             // the OOC close and the MU* pose first, then the gesture
             // (FSNearbyChat::sendChat), and the channel read again from what

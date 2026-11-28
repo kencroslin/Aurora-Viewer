@@ -1929,6 +1929,15 @@ impl Session<'_> {
                 if parts.is_empty() {
                     parts.push("");
                 }
+                if channel != 0 {
+                    // Do not log the data, agent ID or simulator address.
+                    let circuit = self.main.is_some_and(|address| self.sims.contains_key(&address));
+                    log::info!(
+                        "script-channel: network channel={channel} bytes={} packets={} circuit={circuit} volume={chat_type:?}",
+                        message.len(),
+                        parts.len(),
+                    );
+                }
                 for part in parts {
                     // really_send_chat_from_viewer (fsnearbychathub.cpp): an
                     // avatar cannot speak on a negative channel, the
@@ -8402,7 +8411,15 @@ mod script_dialog_tests {
         // does; a positive channel stays a ChatFromViewer.
         // An empty line (a gesture's bare "/-1234", #2095) still goes once.
         let long = "é".repeat(200);
-        for (channel, message) in [(-4242, "ping"), (-1, long.as_str()), (5, "cmd"), (-1234, ""), (7, "")] {
+        for (channel, message) in [
+            (-4242, "ping"),
+            (-1, long.as_str()),
+            (5, "cmd"),
+            (666, "test"),
+            (666, "[12:34] Scan summary:\nFirst entry\nSecond entry"),
+            (-1234, ""),
+            (7, ""),
+        ] {
             session.on_command(NetCommand::Chat {
                 message: message.into(),
                 channel,
