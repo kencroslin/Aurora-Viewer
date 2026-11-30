@@ -8,7 +8,7 @@ Published downloads appear on the [Releases page](https://github.com/kencroslin/
 git clone --branch custom-builds https://github.com/kencroslin/Aurora-Viewer.git
 ```
 
-The `automation` branch is the GitHub landing page and contains the workflow. Viewer development uses `custom-builds`.
+The `automation` branch is the GitHub landing page and contains the workflow. Viewer development uses `custom-builds`. **Do not use GitHub’s Sync fork button on the default automation branch:** it can replace this branch with official Aurora source and remove the custom workflow. Run the workflow instead.
 
 ## Merge and build
 
