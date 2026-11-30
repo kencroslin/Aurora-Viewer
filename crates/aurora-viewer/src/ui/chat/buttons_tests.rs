@@ -2447,7 +2447,12 @@ fn im_channel_pasted_scan_routes_from_both_send_controls() {
                 h.settle();
                 assert_eq!(h.st.draft_mut(Some(to)), &format!("/666 {scan}"));
                 if click_send {
-                    h.press(control_id("box-send"));
+                    let send = if style.workspace() {
+                        control_id("box-send")
+                    } else {
+                        classic_id("send")
+                    };
+                    h.press(send);
                 } else {
                     h.enter(Default::default());
                 }
