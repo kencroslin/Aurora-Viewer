@@ -23452,6 +23452,7 @@ impl UiActions {
             self.login = later.login;
         }
         first(&mut self.chat, later.chat);
+        self.im_channels.extend(later.im_channels);
         if !matches!(later.bar, BarAction::None) {
             self.bar = later.bar;
         }
@@ -28913,6 +28914,34 @@ mod tests {
         assert_eq!(actions.landmark, Some(a));
         assert_eq!(actions.gestures, vec![a, b]);
         assert!(actions.settings_changed && actions.font_changed);
+    }
+
+    #[test]
+    fn im_channel_actions_survive_the_frame_action_merge() {
+        let a = uuid::Uuid::from_u128(1);
+        let b = uuid::Uuid::from_u128(2);
+        let out = |message: &str| crate::ui::chat::OutgoingChat {
+            channel: 666,
+            message: message.to_owned(),
+            chat_type: aurora_net::ChatType::Normal,
+        };
+        let mut actions = UiActions::default();
+        actions.merge(UiActions {
+            im_channels: vec![(a, out("test"))],
+            ..Default::default()
+        });
+        actions.merge(UiActions::default());
+        actions.merge(UiActions {
+            im_channels: vec![(b, out("scan\nsecond line"))],
+            ..Default::default()
+        });
+        assert_eq!(actions.im_channels.len(), 2);
+        assert_eq!(actions.im_channels[0].0, a);
+        assert_eq!(actions.im_channels[0].1.message, "test");
+        assert_eq!(actions.im_channels[1].0, b);
+        assert_eq!(actions.im_channels[1].1.channel, 666);
+        assert_eq!(actions.im_channels[1].1.message, "scan\nsecond line");
+        assert!(actions.ims.is_empty(), "channel text must never become a normal IM");
     }
 
     /// agent_jump (indra/newview/llviewerinput.cpp): RLVa @jump stops the

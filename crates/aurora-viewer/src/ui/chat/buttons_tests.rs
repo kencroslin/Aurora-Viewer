@@ -2432,6 +2432,41 @@ fn im_channels_work_in_every_conversation_style() {
 }
 
 #[test]
+fn im_channel_pasted_scan_routes_from_both_send_controls() {
+    let scan = "[13:37] Synthetic scan report (IM)\nName: Example Resident\nStatus: Test";
+    for style in ALL {
+        let mut h = H::new(style);
+        h.st.set_im_channel_commands(true);
+        for to in [JANE, GROUP] {
+            for click_send in [false, true] {
+                h.open(Some(to));
+                h.st.conv_focus_request = true;
+                h.settle();
+                h.type_text("/666 ");
+                h.frame(vec![egui::Event::Paste(scan.into())]);
+                h.settle();
+                assert_eq!(h.st.draft_mut(Some(to)), &format!("/666 {scan}"));
+                if click_send {
+                    h.press(control_id("box-send"));
+                } else {
+                    h.enter(Default::default());
+                }
+                let actions = h.take();
+                assert!(
+                    has(&actions, |a| matches!(a, ConvAction::ImChannel { to: dest, chat }
+                    if *dest == to && chat.channel == 666 && chat.message == scan)),
+                    "channel route in {style:?}, button={click_send}"
+                );
+                assert!(
+                    !has(&actions, |a| matches!(a, ConvAction::Im { .. })),
+                    "no scan was sent to the IM recipient"
+                );
+            }
+        }
+    }
+}
+
+#[test]
 fn the_channel_selector_works_in_every_conversation_style() {
     for style in ALL {
         let mut h = H::new(style);
