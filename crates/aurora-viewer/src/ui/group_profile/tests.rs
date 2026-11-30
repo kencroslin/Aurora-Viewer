@@ -1220,7 +1220,7 @@ fn check_group_contacts_rendered_list(classic: bool, window: bool, admin: bool, 
     let mut world = world(true, powers);
     world.contact_sets.add_set("Selected group members");
     let mut st = opened(&mut world);
-    st.tab = Tab::Members;
+    win(&mut st).tab = Tab::Members;
     let ctx = egui::Context::default();
     crate::theme::Theme::default().apply(&ctx, 1.0);
     let p = crate::theme::Theme::default().palette();
@@ -1265,12 +1265,12 @@ fn check_group_contacts_rendered_list(classic: bool, window: bool, admin: bool, 
                 if window {
                     st.show(ui.ctx(), &mut c, &env);
                 } else if classic {
-                    members::classic_list(&mut st, ui, &mut c, &v, 380.0);
+                    members::classic_list(win(&mut st), ui, &mut c, &v, 380.0);
                 } else {
-                    members::show(&mut st, ui, &mut c, &env, &v, &mut Vec::new());
+                    members::show(win(&mut st), ui, &mut c, &env, &v, &mut Vec::new());
                 }
                 ui.ctx()
-                    .data_mut(|d| d.insert_temp(egui::Id::unique("group_contacts_test_selection"), st.members.selected));
+                    .data_mut(|d| d.insert_temp(egui::Id::unique("group_contacts_test_selection"), win(&mut st).members.selected));
             },
         );
         output.textures_delta.clear();
@@ -1371,7 +1371,7 @@ fn check_group_contacts_rendered_list(classic: bool, window: bool, admin: bool, 
         .expect("bulk add request");
     assert_eq!(ids.iter().copied().collect::<std::collections::BTreeSet<_>>(), expected);
     assert_eq!(
-        st.members.checked.len(),
+        win(&mut st).members.checked.len(),
         usize::from(admin),
         "contact selection never expands management ticks"
     );

@@ -829,6 +829,7 @@ mod tests {
                     actions: &mut actions,
                     embedded_contacts: false,
                     contact_sheet_on_click: false,
+                    contact_sheet_room: false,
                 };
                 row(ui, &mut c, &data, &mut st, "First", id, "Example Person", &[id]);
             });
@@ -887,6 +888,7 @@ mod tests {
                 actions: &mut actions,
                 embedded_contacts: false,
                 contact_sheet_on_click: false,
+                contact_sheet_room: false,
             };
             list(ui, &mut c, &data, st, false);
         };
